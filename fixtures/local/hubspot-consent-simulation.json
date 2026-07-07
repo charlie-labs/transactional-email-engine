@@ -1,0 +1,26 @@
+{
+  "fixtureId": "fake-local-hubspot-bounce-hold",
+  "contactId": "fake-contact-001",
+  "rolloutCreatedAfter": "2026-01-01T00:00:00.000Z",
+  "responses": {
+    "contact": {
+      "id": "fake-contact-001",
+      "archived": false,
+      "properties": {
+        "createdate": "2026-06-01T00:00:00.000Z",
+        "email": "fake-recipient@example.test",
+        "hs_email_bad_address": "false",
+        "hs_email_bounce": "1",
+        "hs_email_hard_bounce_reason": null,
+        "hs_email_hard_bounce_reason_enum": null,
+        "hs_email_optout": "false"
+      }
+    },
+    "globalUnsubscribe": {
+      "status": "COMPLETE",
+      "numErrors": 0,
+      "errors": [],
+      "results": []
+    }
+  }
+}

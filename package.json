@@ -1,0 +1,42 @@
+{
+  "name": "cloudflare-hubspot-email-workflow-candidate",
+  "version": "0.1.0-candidate.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audit": "bun audit",
+    "backfill:plan": "bun run scripts/backfill-local.ts plan",
+    "backfill:readiness": "bun run scripts/backfill-local.ts readiness",
+    "build": "wrangler deploy --dry-run --outdir .wrangler/dry-run-build --config wrangler.example.jsonc",
+    "check": "bun run audit && bun run lint && bun run typecheck && bun run test && bun run validate:runtime-assets && bun run validate:assets && bun run validate:migrations && bun run validate:wrangler && bun run scan:internal-references && bun run scan:secrets && bun run backfill:readiness && bun run backfill:plan && bun run demo && bun run db:migrate:local && bun run build",
+    "demo": "bun run validate:runtime-assets && bun run scripts/run-demo.ts",
+    "generate:runtime-assets": "bun run scripts/generate-runtime-assets.ts",
+    "lint": "eslint .",
+    "scan:internal-references": "bun run scripts/scan-internal-references.ts",
+    "scan:secrets": "bun run scripts/scan-secrets.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "validate:assets": "bun run scripts/validate-assets.ts",
+    "validate:migrations": "bun run scripts/validate-migrations.ts",
+    "validate:runtime-assets": "bun run scripts/generate-runtime-assets.ts --check",
+    "validate:wrangler": "bun run scripts/validate-wrangler-example.ts",
+    "db:migrate:local": "bun run scripts/migrate-local-d1.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.2",
+    "jose": "^6.2.3",
+    "mustache": "4.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260602.1",
+    "@eslint/js": "10.0.1",
+    "@types/bun": "1.3.14",
+    "@types/mustache": "4.2.6",
+    "eslint": "10.4.1",
+    "jsonc-parser": "3.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.60.1",
+    "wrangler": "4.107.0",
+    "yaml": "2.9.0"
+  }
+}

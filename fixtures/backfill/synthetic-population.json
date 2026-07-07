@@ -1,0 +1,9 @@
+{
+  "snapshot": "checked-in-synthetic-snapshot-v1",
+  "subjects": [
+    { "id": "synthetic-subject-c", "properties": { "createdate": "2026-05-20T00:00:00.000Z", "email": "synthetic-c@example.test", "setup_completed_at": "" } },
+    { "id": "synthetic-subject-a", "properties": { "createdate": "2026-05-10T00:00:00.000Z", "email": "synthetic-a@example.test", "setup_completed_at": "", "synthetic_prior_success": true } },
+    { "id": "synthetic-subject-d", "properties": { "createdate": "2026-05-25T00:00:00.000Z", "email": "synthetic-d@example.test", "setup_completed_at": "2026-05-26T00:00:00.000Z" } },
+    { "id": "synthetic-subject-b", "properties": { "createdate": "2026-05-15T00:00:00.000Z", "email": "synthetic-b@example.test", "setup_completed_at": "", "synthetic_suppressed": true } }
+  ]
+}

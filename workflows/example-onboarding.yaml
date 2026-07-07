@@ -1,0 +1,51 @@
+id: example-onboarding
+version: 1
+enabled: true
+description: Synthetic onboarding sequence for the inert local demo.
+
+safety:
+  dry_run: true
+  created_after_env: ROLLOUT_CREATED_AFTER
+  recipient_allowlist_env: RECIPIENT_ALLOWLIST
+
+hubspot:
+  audience: contacts
+  required_properties:
+    - email
+    - createdate
+    - setup_completed_at
+
+anchor:
+  field: createdate
+
+match:
+  mode: all
+  conditions:
+    - field: email
+      op: present
+    - field: setup_completed_at
+      op: absent
+
+steps:
+  - id: after-24h
+    delay: 24h
+    template: example-onboarding-after-24h
+  - id: after-72h
+    delay: 72h
+    template: example-onboarding-after-72h
+  - id: after-5d
+    delay: 5d
+    template: example-onboarding-after-5d
+
+exit:
+  when_match_becomes_false: true
+  when_sequence_completes: true
+
+consent:
+  source: hubspot
+  mode: suppression_only
+
+unsubscribe:
+  source: hubspot
+  scope_env: HUBSPOT_UNSUBSCRIBE_SCOPE
+  subscription_id_env: HUBSPOT_UNSUBSCRIBE_SUBSCRIPTION_ID

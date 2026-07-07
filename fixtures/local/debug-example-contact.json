@@ -1,0 +1,14 @@
+{
+  "now": "2026-06-02T18:30:00Z",
+  "stepId": "after-24h",
+  "contact": {
+    "archived": false,
+    "id": "contact-debug-fixture",
+    "properties": {
+      "setup_completed_at": null,
+      "createdate": "2026-05-30T18:30:00Z",
+      "email": "person@example.test",
+      "firstname": "Ada"
+    }
+  }
+}

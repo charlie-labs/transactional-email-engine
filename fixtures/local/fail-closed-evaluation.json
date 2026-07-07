@@ -1,0 +1,4 @@
+{
+  "fixtureId": "fake-local-contact-missing-required-property",
+  "recipient": "fake-recipient@example.test"
+}

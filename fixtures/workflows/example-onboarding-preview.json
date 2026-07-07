@@ -1,0 +1,14 @@
+{
+  "fixtureId": "synthetic-example-onboarding-preview",
+  "workflowId": "example-onboarding",
+  "stepId": "after-24h",
+  "now": "2026-06-02T12:00:00.000Z",
+  "properties": {
+    "email": "sample-recipient@example.test",
+    "createdate": "2026-05-30T12:00:00.000Z",
+    "setup_completed_at": ""
+  },
+  "templateContext": {
+    "unsubscribe_url": "https://example.invalid/unsubscribe?token=preview"
+  }
+}
