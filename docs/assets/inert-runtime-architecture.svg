@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+  <title id="title">Inert runtime architecture</title><desc id="desc">Source components are present while hosted triggers, queues, routes, sender binding, and credentials are intentionally omitted.</desc>
+  <rect width="960" height="500" fill="#f7f7f5"/><style>.b{fill:#fff;stroke:#64706d;stroke-width:2}.h{font:600 20px sans-serif;fill:#18211f}.t{font:15px sans-serif;fill:#263330}.s{font:13px sans-serif;fill:#56615e}.a{stroke:#64706d;stroke-width:2;marker-end:url(#m)}.x{fill:#f5ece9;stroke:#9b6257;stroke-width:2;stroke-dasharray:7 5}</style><defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#64706d"/></marker></defs>
+  <text x="40" y="42" class="h">Committed source-only reference</text>
+  <rect x="40" y="75" width="200" height="95" rx="10" class="b"/><text x="60" y="106" class="t">Worker handlers</text><text x="60" y="132" class="s">HTTP · scheduled · Queue</text><text x="60" y="153" class="s">default-inert gates</text>
+  <rect x="300" y="75" width="200" height="95" rx="10" class="b"/><text x="320" y="106" class="t">Workflow engine</text><text x="320" y="132" class="s">assets · consent · render</text><text x="320" y="153" class="s">idempotency checks</text>
+  <rect x="560" y="75" width="160" height="95" rx="10" class="b"/><text x="580" y="106" class="t">D1 state</text><text x="580" y="132" class="s">migrations present</text><text x="580" y="153" class="s">hosted DB absent</text>
+  <line x1="240" y1="122" x2="295" y2="122" class="a"/><line x1="500" y1="122" x2="555" y2="122" class="a"/>
+  <rect x="40" y="230" width="880" height="220" rx="12" class="x"/><text x="65" y="268" class="h">Adopter-owned hosted topology — intentionally omitted</text>
+  <rect x="70" y="300" width="150" height="90" rx="8" class="b"/><text x="91" y="334" class="t">Public route</text><text x="91" y="360" class="s">HTTPS + DNS</text>
+  <rect x="245" y="300" width="150" height="90" rx="8" class="b"/><text x="270" y="334" class="t">Cron + Queue</text><text x="270" y="360" class="s">bindings/triggers</text>
+  <rect x="420" y="300" width="150" height="90" rx="8" class="b"/><text x="448" y="334" class="t">Email binding</text><text x="448" y="360" class="s">verified sender</text>
+  <rect x="595" y="300" width="150" height="90" rx="8" class="b"/><text x="623" y="334" class="t">HubSpot</text><text x="623" y="360" class="s">token + policy</text>
+  <rect x="770" y="300" width="120" height="90" rx="8" class="b"/><text x="794" y="334" class="t">Ops</text><text x="790" y="360" class="s">auth + alerts</text>
+  <text x="65" y="425" class="s">No deployment, provider mutation, hosted resource, or production activation is performed by local review commands.</text>
+</svg>
