@@ -30,7 +30,7 @@ bun run validate:docs
 
 ![Local browser capture of the synthetic example onboarding email after 24 hours](docs/assets/example-onboarding-after-24h.png)
 
-> **Screenshot source:** generated from `workflows/example-onboarding.yaml`, `templates/example-onboarding-after-24h.*.mustache`, and local placeholder values. Reproduce with `bun run docs:visuals`. The command writes local files only; it requires a locally installed Playwright CLI with Chromium and contacts no provider.
+> **Screenshot source:** generated from `workflows/example-onboarding.yaml`, `templates/example-onboarding-after-24h.*.mustache`, and a deterministic reserved-domain unsubscribe URL supplied to the local preview CLI. Reproduce with `bun run docs:visuals`. The command writes local files only; it requires a locally installed Playwright CLI with Chromium and contacts no provider.
 
 ## Documentation map
 
