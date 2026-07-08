@@ -1,69 +1,54 @@
-# Cloudflare + HubSpot email workflow candidate
+# Transactional email workflow reference
 
-This orphan branch is a **pre-release open-source candidate**. It contains a small, synthetic Cloudflare Worker + D1 + HubSpot workflow runtime for review. Hosted deployment and live sending are not supported from this checkpoint.
+This repository is a **pre-release, source-only reference implementation** for evaluating a small transactional email workflow on Cloudflare Workers, D1, Queues, Cloudflare Email Service, and HubSpot. It is ready for local review, not for a one-command hosted deployment.
 
-## Safety invariants
+The committed configuration is intentionally inert: `GLOBAL_SEND_ENABLED=false`, `GLOBAL_DRY_RUN=true`, backfill apply is disabled, and no live route, cron trigger, Queue producer, or email binding is configured.
 
-- Cloudflare and HubSpot are explicit provider choices, not provider-neutral abstractions.
-- `GLOBAL_SEND_ENABLED` defaults to `false`.
-- `GLOBAL_DRY_RUN` defaults to `true`.
-- No Queue producer, cron trigger, sender binding, custom domain, or live route is configured.
-- Consent, successful-send idempotency, unsubscribe-token validation, and ambiguous provider outcomes fail closed.
-- Automatic delivery requires an exact `workflow@version:step` allowlist entry before enqueue and again after a delivery claim.
-- `ROLLOUT_CREATED_AFTER` is the broad recipient-created cutoff. `FIRST_STEP_ROLLOUT_CREATED_AFTER` is a stricter cutoff for the first workflow step and is re-evaluated immediately before enqueue and send.
-- Unsubscribe links bind the normalized subscriber to a versioned HubSpot write policy inside an encrypted token; the URL exposes neither the subscriber nor the selected subscription ID.
-- Backfill planning is a local, deterministic operator workflow over checked-in synthetic fixtures. Apply and resume are unavailable by default and no hosted admin route exists.
+![Inert runtime architecture showing omitted hosted resources and fail-closed delivery gates](docs/assets/inert-runtime-architecture.svg)
 
-## Local review
+## Project status and non-goals
 
-Requires Bun 1.2.22.
+- Provider choices are explicit; this is not a provider-neutral framework.
+- All examples and screenshots use checked-in synthetic fixtures and reserved domains.
+- Hosted resource creation, DNS, Access, sender verification, secrets, deployment, and production operations are intentionally omitted.
+- The repository does not ship a production backfill source/executor, apply CLI, resume CLI, or hosted operator route.
+- No license has been selected yet. Until one is added, normal copyright restrictions apply.
+
+## Five-minute local review
+
+Requires [Bun 1.2.22](https://bun.sh/) and no provider credentials.
 
 ```sh
 bun install --frozen-lockfile
-bun run lint
-bun run typecheck
-bun test
-bun run validate:runtime-assets
-bun run validate:assets
-bun run validate:migrations
-bun run validate:wrangler
-bun run scan:internal-references
-bun run scan:secrets
-bun run backfill:readiness
-bun run backfill:plan
 bun run demo
-bun run db:migrate:local
-bun run build
+bun run preview:workflow
+bun run preview:emails
+bun run validate:docs
 ```
 
-`bun run demo` uses only committed synthetic fixtures. It performs no credential lookup or network request and reports zero enqueue and send operations.
+`bun run demo` renders the checked-in workflow while proving enqueue and send counts remain zero. Email previews are written to `.wrangler/email-previews/index.html` using only local templates.
 
-## Manual backfill boundary
+![Local browser capture of the synthetic example onboarding email after 24 hours](docs/assets/example-onboarding-after-24h.png)
 
-`bun run backfill:plan` fully paginates a checked-in synthetic population, evaluates the normal workflow match rules, applies injected prior-success and suppression checks, and prints only aggregate counts, reason counts, normalized bounds, asset hashes, and a deterministic plan digest. It never prints subject identities, addresses, cursors, rendered content, or provider data. Planning performs no database write, enqueue, send, or provider access.
+> **Screenshot source:** generated from `workflows/example-onboarding.yaml`, `templates/example-onboarding-after-24h.*.mustache`, and local placeholder values. Reproduce with `bun run docs:visuals`. The command writes local files only; it requires a locally installed Playwright CLI with Chromium and contacts no provider.
 
-`bun run backfill:readiness` shows the fail-closed activation gates. Committed defaults are `BACKFILL_MODE=disabled`, `BACKFILL_APPLY_ENABLED=false`, `GLOBAL_SEND_ENABLED=false`, and `GLOBAL_DRY_RUN=true`. The repository intentionally ships no apply/resume CLI and no production source or executor adapter.
+## Documentation map
 
-The library contract requires all of the following before a separately implemented operator adapter can call the executor boundary: manual mode, apply enabled, global sending enabled, global dry-run disabled, valid checked workflow/templates, sender and selected-subscription unsubscribe readiness, an exact recomputed digest, digest-bound operator confirmation, a complete immutable durable snapshot, a one-item initial canary, and a fresh eligibility/consent check. Confirmation records operator intent; it is not authentication. Production operator authentication and authorization are deployment responsibilities outside v0.1.
+| Guide | Covers |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Runtime components, data flow, D1 state, and omitted hosted topology |
+| [Local review](docs/local-review.md) | Prerequisites, install, demo, previews, simulations, and visual reproduction |
+| [Workflow and template authoring](docs/authoring.md) | YAML workflow shape, strict Mustache rules, and preview workflow |
+| [Configuration reference](docs/configuration.md) | Complete categorized Worker binding and environment reference |
+| [HubSpot policy](docs/hubspot-policy.md) | Metadata, send consent, unsubscribe scope, and provider boundaries |
+| [HTTP routes](docs/http-routes.md) | `/unsubscribe`, methods, confirmation flow, generic failures, and headers |
+| [Backfill operations](docs/backfill.md) | Local planning, activation gates, held states, monitoring, and containment |
+| [Troubleshooting and security](docs/troubleshooting-security.md) | Common local failures, privacy boundaries, and deployment responsibilities |
 
-Durable `backfill_runs` and `backfill_items` states model immutable staging, bounded resume, terminal rejection, and held ambiguous outcomes. They do not form a second campaign engine: selected items enter the same checked-in workflow action through an injected executor. Production provider/source adapters, hosted routes, authentication, and release activation remain deliberately deferred.
+Component-specific notes also live beside [templates](templates/README.md), [workflows](workflows/README.md), and [migrations](migrations/README.md).
 
-`wrangler.example.jsonc` is inert and uses adopter-owned placeholders. Copying it is not an activation step; a separate reviewed release must define hosted resources and live-send controls.
+## Safety boundary
 
-## HubSpot unsubscribe policy
+Local commands do not need Cloudflare or HubSpot credentials. Never place real contacts, tokens, provider payloads, account identifiers, or hosted dashboard captures in fixtures or documentation. A future deployment must separately review provider resources, secrets, authentication, authorization, monitoring, consent policy, sender configuration, and rollback procedures.
 
-Send consent and unsubscribe writes are separate controls:
-
-The neutral example workflow requires only `email`, `createdate`, and `setup_completed_at`; runtime consent checks add HubSpot's generic suppression properties automatically. No tenant-specific external identifier property is required.
-
-- `HUBSPOT_SUBSCRIPTION_ID` is the selected-subscription **send-consent** input.
-- `HUBSPOT_UNSUBSCRIBE_SCOPE` controls the **unsubscribe write** and defaults to `selected_subscription` when unset or blank.
-- `HUBSPOT_UNSUBSCRIBE_SUBSCRIPTION_ID` is required for selected-subscription links. It must be a positive safe integer and is forbidden for `global_email`.
-- `HUBSPOT_UNSUBSCRIBE_SCOPE=global_email` is the only account-wide opt-in. Confirmation copy identifies that action as account-wide.
-- `HUBSPOT_PRIVATE_APP_TOKEN` is required only when a confirmed POST performs a HubSpot write, not for rendering or the local demo.
-
-Missing, malformed, mismatched, legacy, or unscoped policy data fails closed. Selected-subscription failures never fall back to global unsubscribe. v0.1 supports only the default HubSpot account brand and sends no `businessUnitId`. Legal-basis and explanation fields are intentionally unsupported because this candidate does not model a reviewed paired configuration for them.
-
-The committed example includes only the non-activating default scope. It includes no token, unsubscribe subscription ID, public unsubscribe origin, token secret, sender binding, or Queue binding, so it cannot perform a provider write or live delivery.
-
-No license is included in this checkpoint.
+See [Security Policy](SECURITY.md) for vulnerability reporting. This pre-release checkpoint has **no license yet** and makes no support or production-readiness promise.
