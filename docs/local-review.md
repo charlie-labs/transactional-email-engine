@@ -33,11 +33,11 @@ bun run preview:emails -- example-onboarding --var contact.first_name=Alex
 bun run docs:visuals
 ```
 
-This renders local HTML, opens `example-onboarding__after-24h.html` through a `file:` URL, and captures the PNG with locally installed Playwright/Chromium. It performs no network or provider operation.
+This renders local HTML with a deterministic reserved-domain unsubscribe URL, opens `example-onboarding__after-24h.html` through a `file:` URL, and captures the PNG with locally installed Playwright/Chromium. It performs no network or provider operation. General previews still show visible placeholders for variables not supplied through `--var`.
 
 ![Local screenshot of the synthetic example onboarding 24-hour email preview](assets/example-onboarding-after-24h.png)
 
-> **Source note:** `bun run docs:visuals`; synthetic sources are `workflows/example-onboarding.yaml`, `templates/example-onboarding-after-24h.*.mustache`, and preview placeholders from `scripts/preview-emails.ts`.
+> **Source note:** `bun run docs:visuals`; synthetic sources are `workflows/example-onboarding.yaml`, `templates/example-onboarding-after-24h.*.mustache`, and `https://unsubscribe.example.invalid/confirm?token=synthetic-preview` supplied through the local preview CLI.
 
 ## Other local safety exercises
 
