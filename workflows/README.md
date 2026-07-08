@@ -14,3 +14,5 @@ unsubscribe:
 ```
 
 The schema allowlists these names instead of allowing arbitrary environment access. The runtime resolves the policy before rendering and fails closed on invalid selected-subscription configuration. Send consent remains separate in the `consent` block.
+
+Use `bun run preview:workflow` for the synthetic evaluation fixture and `bun run preview:emails` for browser-readable renders. After an intentional workflow/template edit, run `bun run generate:runtime-assets` and commit the generated registry. See [workflow and template authoring](../docs/authoring.md).
