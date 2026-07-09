@@ -4,6 +4,7 @@ Editorial note — complete these checks before publication:
 - Replace RELEASE_TAG_URL and RELEASE_DATE with the published tag URL and date.
 - Replace MAINTAINER_PROFILE_URL after the maintainer has been confirmed publicly.
 - Replace SECURITY_REPORTING_MECHANISM with the approved private reporting channel.
+- Confirm the final copyright and ownership wording.
 - Confirm the repository rename/publication, committed MIT LICENSE, tag, and support settings.
 -->
 
@@ -56,7 +57,7 @@ Support for the preview is planned to be best effort through repository Issues, 
 
 ## Release details and what comes next
 
-The planned public repository will be available at `PUBLIC_REPOSITORY_URL`, with the first release at `RELEASE_TAG_URL` on `RELEASE_DATE`. The release is planned under the MIT License with a `Copyright (c) 2026 Dexa AI` notice. The public maintainer profile will be listed at `MAINTAINER_PROFILE_URL` once confirmed.
+The planned public repository will be available at `PUBLIC_REPOSITORY_URL`, with the first release at `RELEASE_TAG_URL` on `RELEASE_DATE`. The release is planned under the MIT License; final copyright and ownership wording remains pending approval. The public maintainer profile will be listed at `MAINTAINER_PROFILE_URL` once confirmed.
 
 Those details are pre-publication markers, not claims that the staging repository is already public, licensed, or tagged. Before launch, we will confirm the final repository location, commit the approved license text, publish the release, enable the support and security paths, and verify every link in this post.
 
