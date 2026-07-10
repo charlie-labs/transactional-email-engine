@@ -16,4 +16,4 @@ Notable project changes are documented here. This project follows [Semantic Vers
 
 ### Security
 
-- Release remains blocked until an administrator verifies or enables an actual private vulnerability-reporting route and the exact candidate passes hosted CI and final review.
+- Release remains blocked until the exact candidate passes hosted CI and final review.
