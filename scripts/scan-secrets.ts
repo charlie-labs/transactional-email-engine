@@ -1,4 +1,4 @@
-import { printScanResult, scanTrackedTextFiles } from "./release-file-scan";
+import { printScanResult, scanTrackedTextFiles, type Finding } from "./release-file-scan";
 
 const secretPathClasses: [string, RegExp][] = [
   ["secret-environment-file", /(^|\/)(?:\.env(?:\..*)?|\.dev\.vars(?:\..*)?)$/i],
@@ -41,19 +41,25 @@ function hasCommittedCredentialAssignment(content: string): boolean {
   return false;
 }
 
-export async function scanSecrets(root = process.cwd()) {
-  return scanTrackedTextFiles((content, path) => {
-    const findings = [];
-    if (!detectorSourcePaths.has(path)) {
-      for (const [category, pattern] of secretContentClasses) {
-        if (pattern.test(content)) findings.push({ category, path });
-      }
-      if (hasCommittedCredentialAssignment(content)) findings.push({ category: "committed-provider-credential", path });
-    }
-    return findings;
-  }, root, (path) => secretPathClasses
+export function inspectSecretPath(path: string): Finding[] {
+  return secretPathClasses
     .filter(([, pattern]) => pattern.test(path))
-    .map(([category]) => ({ category, path })));
+    .map(([category]) => ({ category, path }));
+}
+
+export function inspectSecretContent(content: string, path: string): Finding[] {
+  if (detectorSourcePaths.has(path)) return [];
+
+  const findings: Finding[] = [];
+  for (const [category, pattern] of secretContentClasses) {
+    if (pattern.test(content)) findings.push({ category, path });
+  }
+  if (hasCommittedCredentialAssignment(content)) findings.push({ category: "committed-provider-credential", path });
+  return findings;
+}
+
+export async function scanSecrets(root = process.cwd()) {
+  return scanTrackedTextFiles(inspectSecretContent, root, inspectSecretPath);
 }
 
 if (import.meta.main) {

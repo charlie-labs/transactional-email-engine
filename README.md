@@ -29,7 +29,9 @@ These commands validate and render checked-in synthetic inputs. The demo asserts
 
 This repository is a pre-release reference implementation, not a one-command deployment or managed product. Its example configuration is intentionally inert: sending is disabled, dry run is enabled, backfill apply is disabled, and no live route, cron trigger, Queue producer, email binding, or deployable provider identifiers are configured. Adopters must separately design and review hosted resources, credentials, access controls, sender verification, monitoring, consent policy, rollout, and rollback.
 
-The planned first release is a source-only `v0.1.0-beta.1` public preview under the MIT License, with best-effort support through Issues and no SLA. Until release mechanics and a license file are completed, treat this repository as an unreleased candidate. See [Security Policy](SECURITY.md) for the current private reporting guidance.
+The planned first release is a source-only `v0.1.0-beta.1` public preview under the [MIT License](LICENSE), with best-effort support through GitHub Issues and no SLA. The package remains `private: true` because the project is distributed as source rather than through a package registry. Until the release tag and final gates are completed, treat this repository as an unreleased candidate.
+
+See [Support](SUPPORT.md), [Contributing](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md), the [Changelog](CHANGELOG.md), and the [Security Policy](SECURITY.md) for project expectations and reporting guidance.
 
 ## Documentation
 

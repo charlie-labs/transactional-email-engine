@@ -1,4 +1,4 @@
-import { printScanResult, scanTrackedTextFiles } from "./release-file-scan";
+import { printScanResult, scanTrackedTextFiles, type Finding } from "./release-file-scan";
 
 const forbiddenPathClasses: [string, RegExp][] = [
   ["internal-agent-automation", /(^|\/)(?:\.agents|daemons)(?:\/|$)/i],
@@ -20,18 +20,38 @@ const forbiddenContentClasses: [string, RegExp][] = [
 // other release files are excluded from content scanning.
 const detectorSourcePaths = new Set(["scripts/scan-internal-references.ts"]);
 
-export async function scanInternalReferences(root = process.cwd()) {
-  return scanTrackedTextFiles((content, path) => {
-    const findings = [];
-    if (!detectorSourcePaths.has(path)) {
-      for (const [category, pattern] of forbiddenContentClasses) {
-        if (pattern.test(content)) findings.push({ category, path });
-      }
-    }
-    return findings;
-  }, root, (path) => forbiddenPathClasses
+// These files intentionally identify the public copyright holder or canonical
+// repository. The exception is limited to the organization-reference category;
+// all other internal-reference classes still apply to every release file.
+const publicIdentityPaths = new Set([
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "LICENSE",
+  "README.md",
+  "SECURITY.md",
+  "SUPPORT.md",
+  "package.json",
+]);
+
+export function inspectInternalReferencePath(path: string): Finding[] {
+  return forbiddenPathClasses
     .filter(([, pattern]) => pattern.test(path))
-    .map(([category]) => ({ category, path })));
+    .map(([category]) => ({ category, path }));
+}
+
+export function inspectInternalReferenceContent(content: string, path: string): Finding[] {
+  if (detectorSourcePaths.has(path)) return [];
+
+  const findings: Finding[] = [];
+  for (const [category, pattern] of forbiddenContentClasses) {
+    if (category === "internal-organization-reference" && publicIdentityPaths.has(path)) continue;
+    if (pattern.test(content)) findings.push({ category, path });
+  }
+  return findings;
+}
+
+export async function scanInternalReferences(root = process.cwd()) {
+  return scanTrackedTextFiles(inspectInternalReferenceContent, root, inspectInternalReferencePath);
 }
 
 if (import.meta.main) {
