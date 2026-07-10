@@ -1,54 +1,52 @@
-# Transactional email workflow reference
+# Transactional Email Engine
 
-This repository is a **pre-release, source-only reference implementation** for evaluating a small transactional email workflow on Cloudflare Workers, D1, Queues, Cloudflare Email Service, and HubSpot. It is ready for local review, not for a one-command hosted deployment.
+Transactional Email Engine is a source-only reference implementation for teams building lifecycle email on Cloudflare and HubSpot. It shows how to evaluate versioned workflows, enforce consent and delivery gates, render strict Mustache templates, record state in D1, and deliver through Cloudflare Email Service without hiding the provider-specific decisions that make transactional email safe to operate.
 
-The committed configuration is intentionally inert: `GLOBAL_SEND_ENABLED=false`, `GLOBAL_DRY_RUN=true`, backfill apply is disabled, and no live route, cron trigger, Queue producer, or email binding is configured.
+The project is aimed at advanced adopters who want a concrete starting point rather than a hosted service or provider-neutral framework. It includes:
 
-![Inert runtime architecture showing omitted hosted resources and fail-closed delivery gates](docs/assets/inert-runtime-architecture.svg)
+- a Cloudflare Worker with scheduled, Queue, and HTTP handlers;
+- D1 migrations for workflows, enrollments, steps, attempts, events, and scan cursors;
+- HubSpot contact scanning, consent checks, and unsubscribe policy boundaries;
+- YAML workflow authoring and HTML/plain-text Mustache templates;
+- synthetic fixtures, local previews, simulations, and release-safety validation.
 
-## Project status and non-goals
+![Synthetic onboarding email rendered by the local preview command](docs/assets/example-onboarding-after-24h.png)
 
-- Provider choices are explicit; this is not a provider-neutral framework.
-- All examples and screenshots use checked-in synthetic fixtures and reserved domains.
-- Hosted resource creation, DNS, Access, sender verification, secrets, deployment, and production operations are intentionally omitted.
-- The repository does not ship a production backfill source/executor, apply CLI, resume CLI, or hosted operator route.
-- No license has been selected yet. Until one is added, normal copyright restrictions apply.
+## Quickstart
 
-## Five-minute local review
-
-Requires [Bun 1.2.22](https://bun.sh/) and no provider credentials.
+Use Bun **1.2.22**. The local review path requires no Cloudflare or HubSpot credentials.
 
 ```sh
 bun install --frozen-lockfile
 bun run demo
 bun run preview:workflow
 bun run preview:emails
-bun run validate:docs
 ```
 
-`bun run demo` renders the checked-in workflow while proving enqueue and send counts remain zero. Email previews are written to `.wrangler/email-previews/index.html` using only local templates.
+These commands validate and render checked-in synthetic inputs. The demo asserts that Queue enqueue and email send counts remain zero; the preview commands do not instantiate provider clients. Open `.wrangler/email-previews/index.html` to review the generated email previews.
 
-![Local browser capture of the synthetic example onboarding email after 24 hours](docs/assets/example-onboarding-after-24h.png)
+## Public-preview boundary
 
-> **Screenshot source:** generated from `workflows/example-onboarding.yaml`, `templates/example-onboarding-after-24h.*.mustache`, and a deterministic reserved-domain unsubscribe URL supplied to the local preview CLI. Reproduce with `bun run docs:visuals`. The command writes local files only; it requires a locally installed Playwright CLI with Chromium and contacts no provider.
+This repository is a pre-release reference implementation, not a one-command deployment or managed product. Its example configuration is intentionally inert: sending is disabled, dry run is enabled, backfill apply is disabled, and no live route, cron trigger, Queue producer, email binding, or deployable provider identifiers are configured. Adopters must separately design and review hosted resources, credentials, access controls, sender verification, monitoring, consent policy, rollout, and rollback.
 
-## Documentation map
+The planned first release is a source-only `v0.1.0-beta.1` public preview under the MIT License, with best-effort support through Issues and no SLA. Until release mechanics and a license file are completed, treat this repository as an unreleased candidate. See [Security Policy](SECURITY.md) for the current private reporting guidance.
 
-| Guide | Covers |
-| --- | --- |
-| [Architecture](docs/architecture.md) | Runtime components, data flow, D1 state, and omitted hosted topology |
-| [Local review](docs/local-review.md) | Prerequisites, install, demo, previews, simulations, and visual reproduction |
-| [Workflow and template authoring](docs/authoring.md) | YAML workflow shape, strict Mustache rules, and preview workflow |
-| [Configuration reference](docs/configuration.md) | Complete categorized Worker binding and environment reference |
-| [HubSpot policy](docs/hubspot-policy.md) | Metadata, send consent, unsubscribe scope, and provider boundaries |
-| [HTTP routes](docs/http-routes.md) | `/unsubscribe`, methods, confirmation flow, generic failures, and headers |
-| [Backfill operations](docs/backfill.md) | Local planning, activation gates, held states, monitoring, and containment |
-| [Troubleshooting and security](docs/troubleshooting-security.md) | Common local failures, privacy boundaries, and deployment responsibilities |
+## Documentation
 
-Component-specific notes also live beside [templates](templates/README.md), [workflows](workflows/README.md), and [migrations](migrations/README.md).
+**Understand the system**
 
-## Safety boundary
+- [Architecture and data flow](docs/architecture.md)
+- [Configuration reference](docs/configuration.md)
+- [HubSpot consent and unsubscribe policy](docs/hubspot-policy.md)
+- [HTTP routes](docs/http-routes.md)
 
-Local commands do not need Cloudflare or HubSpot credentials. Never place real contacts, tokens, provider payloads, account identifiers, or hosted dashboard captures in fixtures or documentation. A future deployment must separately review provider resources, secrets, authentication, authorization, monitoring, consent policy, sender configuration, and rollback procedures.
+**Evaluate and extend it**
 
-See [Security Policy](SECURITY.md) for vulnerability reporting. This pre-release checkpoint has **no license yet** and makes no support or production-readiness promise.
+- [Local review and synthetic demo](docs/local-review.md)
+- [Workflow and template authoring](docs/authoring.md)
+- [Template notes](templates/README.md), [workflow notes](workflows/README.md), and [migration notes](migrations/README.md)
+
+**Plan safe operation**
+
+- [Backfill operations](docs/backfill.md)
+- [Troubleshooting and security](docs/troubleshooting-security.md)
