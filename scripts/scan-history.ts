@@ -43,7 +43,7 @@ function uniqueFindings(findings: Finding[]): Finding[] {
 export function scanHistory(root = process.cwd()) {
   const entries = historicalEntries(root);
   const findings: Finding[] = [];
-  let binaryCount = 0;
+  let nulContainingBlobCount = 0;
 
   for (const entry of entries) {
     findings.push(...inspectInternalReferencePath(entry.path), ...inspectSecretPath(entry.path));
@@ -67,15 +67,20 @@ export function scanHistory(root = process.cwd()) {
     }
 
     const content = git(root, ["cat-file", "blob", entry.objectId]);
-    if (content.includes(0)) {
-      binaryCount += 1;
+    if (content.length !== size) {
+      findings.push({ category: "unreadable-history-blob", path: entry.path });
       continue;
     }
-    const text = content.toString("utf8");
+    if (content.includes(0)) nulContainingBlobCount += 1;
+
+    // Historical release signatures are deliberately ASCII-oriented. Latin-1
+    // preserves every raw byte one-for-one, so NUL-containing and invalid-UTF-8
+    // blobs cannot hide a matching byte sequence behind text decoding.
+    const text = content.toString("latin1");
     findings.push(...inspectInternalReferenceContent(text, entry.path), ...inspectSecretContent(text, entry.path));
   }
 
-  return { binaryCount, findings: uniqueFindings(findings), historicalEntryCount: entries.length };
+  return { findings: uniqueFindings(findings), historicalEntryCount: entries.length, nulContainingBlobCount };
 }
 
 if (import.meta.main) {
@@ -85,6 +90,6 @@ if (import.meta.main) {
     console.error(`history scan failed with ${result.findings.length} path/category finding(s)`);
     process.exitCode = 1;
   } else {
-    console.log(`history scan: ${result.historicalEntryCount} reachable historical path/object pair(s) passed; ${result.binaryCount} binary blob/path pair(s) skipped`);
+    console.log(`history scan: ${result.historicalEntryCount} reachable historical path/object pair(s) passed; ${result.nulContainingBlobCount} NUL-containing blob/path pair(s) scanned`);
   }
 }

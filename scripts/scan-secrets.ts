@@ -6,7 +6,7 @@ const secretPathClasses: [string, RegExp][] = [
 ];
 
 const secretContentClasses: [string, RegExp][] = [
-  ["private-key-material", new RegExp("-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")],
+  ["private-key-material", new RegExp("-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE " + "KEY-----")],
   ["pgp-private-key-material", new RegExp("-----BEGIN PGP PRIVATE KEY " + "BLOCK-----")],
   ["github-token", new RegExp("(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{50,255})")],
   ["aws-access-key-id", new RegExp("AK" + "IA[0-9A-Z]{16}")],
@@ -24,7 +24,6 @@ const credentialVariableNames = new Set([
   "CF_API_KEY",
 ]);
 const safeAssignmentValues = /^(?:|changeme|example|fake|placeholder|replace-me|synthetic|test|unset|your[-_a-z0-9]*here)$/i;
-const detectorSourcePaths = new Set(["scripts/scan-secrets.ts"]);
 
 function hasCommittedCredentialAssignment(content: string): boolean {
   for (const line of content.split(/\r?\n/)) {
@@ -48,8 +47,6 @@ export function inspectSecretPath(path: string): Finding[] {
 }
 
 export function inspectSecretContent(content: string, path: string): Finding[] {
-  if (detectorSourcePaths.has(path)) return [];
-
   const findings: Finding[] = [];
   for (const [category, pattern] of secretContentClasses) {
     if (pattern.test(content)) findings.push({ category, path });
