@@ -1,4 +1,4 @@
-import { printScanResult, scanTrackedTextFiles } from "./release-file-scan";
+import { printScanResult, scanTrackedTextFiles, type Finding } from "./release-file-scan";
 
 const secretPathClasses: [string, RegExp][] = [
   ["secret-environment-file", /(^|\/)(?:\.env(?:\..*)?|\.dev\.vars(?:\..*)?)$/i],
@@ -6,7 +6,7 @@ const secretPathClasses: [string, RegExp][] = [
 ];
 
 const secretContentClasses: [string, RegExp][] = [
-  ["private-key-material", new RegExp("-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")],
+  ["private-key-material", new RegExp("-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE " + "KEY-----")],
   ["pgp-private-key-material", new RegExp("-----BEGIN PGP PRIVATE KEY " + "BLOCK-----")],
   ["github-token", new RegExp("(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{50,255})")],
   ["aws-access-key-id", new RegExp("AK" + "IA[0-9A-Z]{16}")],
@@ -24,7 +24,6 @@ const credentialVariableNames = new Set([
   "CF_API_KEY",
 ]);
 const safeAssignmentValues = /^(?:|changeme|example|fake|placeholder|replace-me|synthetic|test|unset|your[-_a-z0-9]*here)$/i;
-const detectorSourcePaths = new Set(["scripts/scan-secrets.ts"]);
 
 function hasCommittedCredentialAssignment(content: string): boolean {
   for (const line of content.split(/\r?\n/)) {
@@ -41,19 +40,23 @@ function hasCommittedCredentialAssignment(content: string): boolean {
   return false;
 }
 
-export async function scanSecrets(root = process.cwd()) {
-  return scanTrackedTextFiles((content, path) => {
-    const findings = [];
-    if (!detectorSourcePaths.has(path)) {
-      for (const [category, pattern] of secretContentClasses) {
-        if (pattern.test(content)) findings.push({ category, path });
-      }
-      if (hasCommittedCredentialAssignment(content)) findings.push({ category: "committed-provider-credential", path });
-    }
-    return findings;
-  }, root, (path) => secretPathClasses
+export function inspectSecretPath(path: string): Finding[] {
+  return secretPathClasses
     .filter(([, pattern]) => pattern.test(path))
-    .map(([category]) => ({ category, path })));
+    .map(([category]) => ({ category, path }));
+}
+
+export function inspectSecretContent(content: string, path: string): Finding[] {
+  const findings: Finding[] = [];
+  for (const [category, pattern] of secretContentClasses) {
+    if (pattern.test(content)) findings.push({ category, path });
+  }
+  if (hasCommittedCredentialAssignment(content)) findings.push({ category: "committed-provider-credential", path });
+  return findings;
+}
+
+export async function scanSecrets(root = process.cwd()) {
+  return scanTrackedTextFiles(inspectSecretContent, root, inspectSecretPath);
 }
 
 if (import.meta.main) {
