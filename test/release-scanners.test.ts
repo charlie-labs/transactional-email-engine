@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 const temporaryRepositories: string[] = [];
+const historyScanner = resolve(import.meta.dir, "../scripts/scan-history.ts");
 const internalScanner = resolve(import.meta.dir, "../scripts/scan-internal-references.ts");
 const secretScanner = resolve(import.meta.dir, "../scripts/scan-secrets.ts");
 
@@ -24,6 +25,14 @@ async function repository(files: Record<string, string | Uint8Array>): Promise<s
 
 function add(root: string): void {
   const result = Bun.spawnSync(["git", "add", "--all"], { cwd: root, stderr: "pipe" });
+  expect(result.exitCode).toBe(0);
+}
+
+function commit(root: string, message: string): void {
+  const result = Bun.spawnSync(["git", "-c", "user.name=Release Scanner Test", "-c", "user.email=release-scanner@example.test", "commit", "--quiet", "-m", message], {
+    cwd: root,
+    stderr: "pipe",
+  });
   expect(result.exitCode).toBe(0);
 }
 
@@ -89,6 +98,17 @@ describe("release scanners", () => {
     add(root);
 
     expect(run(internalScanner, root).exitCode).toBe(0);
+  });
+
+  test("allows the public organization identity only in release metadata paths", async () => {
+    const publicIdentity = "Charlie" + " Labs";
+    const root = await repository({ "LICENSE": `Copyright (c) 2026 ${publicIdentity}` });
+    add(root);
+    expect(run(internalScanner, root).exitCode).toBe(0);
+
+    await writeFile(join(root, "source.txt"), publicIdentity);
+    add(root);
+    expect(run(internalScanner, root).exitCode).not.toBe(0);
   });
 
   test("allows detector literals only in their scanner source paths", async () => {
@@ -191,5 +211,36 @@ describe("release scanners", () => {
     expect(unsafe.exitCode).not.toBe(0);
     expect(unsafe.output).toContain("unsupported-symlink");
     expect(unsafe.output).toContain("oversize-file");
+  });
+
+  test("history scan detects a secret deleted from the current tree without disclosing it", async () => {
+    const sentinel = "ghp_" + "C".repeat(40);
+    const root = await repository({ "deleted-provider.txt": `credential=${sentinel}` });
+    add(root);
+    commit(root, "add historical fixture");
+    await rm(join(root, "deleted-provider.txt"));
+    add(root);
+    commit(root, "remove historical fixture");
+
+    expect(run(secretScanner, root).exitCode).toBe(0);
+    const result = run(historyScanner, root);
+    expect(result.exitCode).not.toBe(0);
+    expect(result.output).toContain("github-token");
+    expect(result.output).toContain("deleted-provider.txt");
+    expect(result.output).not.toContain(sentinel);
+  });
+
+  test("history scan detects deleted internal paths", async () => {
+    const root = await repository({ "deployment/private-plan.txt": "synthetic" });
+    add(root);
+    commit(root, "add historical internal path");
+    await rm(join(root, "deployment/private-plan.txt"));
+    add(root);
+    commit(root, "remove historical internal path");
+
+    const result = run(historyScanner, root);
+    expect(result.exitCode).not.toBe(0);
+    expect(result.output).toContain("hosted-operations-automation");
+    expect(result.output).toContain("deployment/private-plan.txt");
   });
 });
