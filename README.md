@@ -2,6 +2,8 @@
 
 Transactional Email Engine is a source-only reference implementation for teams building lifecycle email on Cloudflare and HubSpot. It shows how to evaluate versioned workflows, enforce consent and delivery gates, render strict Mustache templates, record state in D1, and deliver through Cloudflare Email Service without hiding the provider-specific decisions that make transactional email safe to operate.
 
+![Overview of the source-only workflow engine, its no-send local review path, and the separate adopter-owned hosted activation boundary](docs/assets/readme-overview.svg)
+
 The project is aimed at advanced adopters who want a concrete starting point rather than a hosted service or provider-neutral framework. It includes:
 
 - a Cloudflare Worker with scheduled, Queue, and HTTP handlers;
@@ -10,7 +12,20 @@ The project is aimed at advanced adopters who want a concrete starting point rat
 - YAML workflow authoring and HTML/plain-text Mustache templates;
 - synthetic fixtures, local previews, simulations, and release-safety validation.
 
-![Synthetic onboarding email rendered by the local preview command](docs/assets/example-onboarding-after-24h.png)
+### Review the complete sequence locally
+
+![Gallery of three synthetic onboarding emails rendered locally with no provider or network activity](docs/assets/readme-preview-gallery.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme-after-24h.png" alt="First synthetic onboarding reminder after 24 hours, captured from the local no-send preview" /></td>
+    <td width="50%"><img src="docs/assets/readme-after-5d.png" alt="Final synthetic onboarding reminder after five days, captured from the local no-send preview" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>First reminder · after 24 hours</strong></td>
+    <td align="center"><strong>Final reminder · after 5 days</strong></td>
+  </tr>
+</table>
 
 ## Quickstart
 
