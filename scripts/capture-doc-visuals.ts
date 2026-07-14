@@ -8,9 +8,24 @@ async function run(command: string, args: string[]): Promise<void> {
 }
 
 const previewDir = resolve(".wrangler", "docs-email-previews");
-const source = resolve(previewDir, "example-onboarding__after-24h.html");
-const output = resolve("docs", "assets", "example-onboarding-after-24h.png");
 const unsubscribeUrl = "https://unsubscribe.example.invalid/confirm?token=synthetic-preview";
+const captures = [
+  {
+    source: resolve(previewDir, "index.html"),
+    output: resolve("docs", "assets", "readme-preview-gallery.png"),
+    viewport: "1200,820",
+  },
+  {
+    source: resolve(previewDir, "example-onboarding__after-24h.html"),
+    output: resolve("docs", "assets", "readme-after-24h.png"),
+    viewport: "840,600",
+  },
+  {
+    source: resolve(previewDir, "example-onboarding__after-5d.html"),
+    output: resolve("docs", "assets", "readme-after-5d.png"),
+    viewport: "840,600",
+  },
+] as const;
 
 await mkdir(resolve("docs", "assets"), { recursive: true });
 await run("bun", [
@@ -22,6 +37,34 @@ await run("bun", [
   "--var",
   `unsubscribe_url=${unsubscribeUrl}`,
 ]);
-await access(source);
-await run("playwright", ["screenshot", "--browser", "chromium", "--color-scheme", "light", "--full-page", "--viewport-size", "1024,900", new URL(`file://${source}`).href, output]);
-console.log(JSON.stringify({ event: "documentation_visual_capture_passed", networkUsed: false, output, source }, null, 2));
+
+for (const capture of captures) {
+  await access(capture.source);
+  await run("playwright", [
+    "screenshot",
+    "--browser",
+    "chromium",
+    "--color-scheme",
+    "light",
+    "--viewport-size",
+    capture.viewport,
+    "--wait-for-timeout",
+    "250",
+    new URL(`file://${capture.source}`).href,
+    capture.output,
+  ]);
+}
+
+console.log(
+  JSON.stringify(
+    {
+      event: "documentation_visual_capture_passed",
+      networkUsed: false,
+      providerInvoked: false,
+      unsubscribeUrl,
+      captures,
+    },
+    null,
+    2,
+  ),
+);

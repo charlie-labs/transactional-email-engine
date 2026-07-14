@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Transactional Email Engine overview</title>
+  <desc id="desc">Git-backed workflows and templates flow through a source-only evaluation engine. Synthetic inputs can be validated and previewed locally with zero sends. Hosted activation remains a separate adopter-owned design and review step.</desc>
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7faf8"/>
+      <stop offset="1" stop-color="#e8f0eb"/>
+    </linearGradient>
+    <linearGradient id="engine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#183c31"/>
+      <stop offset="1" stop-color="#102821"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="13" flood-color="#153127" flood-opacity=".13"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#648177"/>
+    </marker>
+    <style>
+      .title{font:700 30px Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.8px;fill:#17221e}
+      .subtitle{font:400 16px Inter,ui-sans-serif,system-ui,sans-serif;fill:#53635d}
+      .label{font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.1px;fill:#277353}
+      .card-title{font:700 20px Inter,ui-sans-serif,system-ui,sans-serif;fill:#17221e}
+      .body{font:400 14px Inter,ui-sans-serif,system-ui,sans-serif;fill:#52615c}
+      .small{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#60716a}
+      .engine-title{font:700 22px Inter,ui-sans-serif,system-ui,sans-serif;fill:#f5fbf7}
+      .engine-body{font:400 14px Inter,ui-sans-serif,system-ui,sans-serif;fill:#c5d8d0}
+      .pill{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px;fill:#dff8e9}
+      .boundary{stroke:#b2744d;stroke-width:2;stroke-dasharray:8 7}
+      @media (prefers-color-scheme:dark){
+        #background{fill:#111915}.title,.card-title{fill:#eff7f2}.subtitle,.body{fill:#afbeb7}.label{fill:#72d59d}.small{fill:#9eafa7}
+        .light-card{fill:#1b2521;stroke:#3a4b44}.soft-card{fill:#17241f;stroke:#315342}.boundary-card{fill:#261f1b;stroke:#825b43}
+      }
+    </style>
+  </defs>
+  <rect id="background" width="1200" height="620" rx="24" fill="url(#canvas)"/>
+  <circle cx="1090" cy="72" r="150" fill="#72d59d" opacity=".08"/>
+  <circle cx="95" cy="590" r="180" fill="#2f765b" opacity=".06"/>
+
+  <text x="56" y="66" class="title">Source-owned workflows. Safe local review. Deliberate activation.</text>
+  <text x="56" y="96" class="subtitle">A reference engine that keeps provider choices and production responsibility visible.</text>
+
+  <g filter="url(#shadow)">
+    <rect class="light-card" x="56" y="145" width="250" height="280" rx="18" fill="#fff" stroke="#d4dfd9"/>
+    <rect x="78" y="169" width="74" height="26" rx="13" fill="#e5f5eb"/>
+    <text x="92" y="187" class="label">SOURCE</text>
+    <text x="78" y="230" class="card-title">Git-backed inputs</text>
+    <text x="78" y="264" class="body">Versioned workflow YAML</text>
+    <text x="78" y="291" class="body">Mustache HTML + text</text>
+    <text x="78" y="318" class="body">Schema + migrations</text>
+    <line x1="78" y1="347" x2="284" y2="347" stroke="#dce5e0"/>
+    <text x="78" y="378" class="small">REVIEWABLE · EXTENSIBLE</text>
+    <text x="78" y="402" class="small">NO HIDDEN CONTROL PLANE</text>
+
+    <rect x="362" y="129" width="330" height="312" rx="22" fill="url(#engine)"/>
+    <rect x="388" y="155" width="104" height="27" rx="13.5" fill="#2d604d"/>
+    <text x="403" y="174" class="pill">ENGINE CORE</text>
+    <text x="388" y="220" class="engine-title">Evaluate, gate, render</text>
+    <text x="388" y="254" class="engine-body">Time-based sequence evaluation</text>
+    <text x="388" y="282" class="engine-body">Consent and suppression checks</text>
+    <text x="388" y="310" class="engine-body">Strict template rendering</text>
+    <text x="388" y="338" class="engine-body">Idempotent runtime state</text>
+    <rect x="388" y="370" width="124" height="38" rx="10" fill="#244b3d" stroke="#477665"/>
+    <text x="408" y="394" class="pill">FAIL CLOSED</text>
+    <rect x="524" y="370" width="142" height="38" rx="10" fill="#244b3d" stroke="#477665"/>
+    <text x="544" y="394" class="pill">DRY RUN FIRST</text>
+
+    <rect class="soft-card" x="748" y="145" width="396" height="132" rx="18" fill="#f0f8f3" stroke="#c7dfd1"/>
+    <rect x="772" y="169" width="120" height="26" rx="13" fill="#dff3e7"/>
+    <text x="788" y="187" class="label">LOCAL REVIEW</text>
+    <text x="772" y="226" class="card-title">Synthetic previews + simulation</text>
+    <text x="772" y="251" class="body">Reserved domains · local files · Queue 0 · Send 0</text>
+
+    <rect class="boundary-card" x="748" y="309" width="396" height="132" rx="18" fill="#fffaf6" stroke="#dfc8b9"/>
+    <rect x="772" y="333" width="151" height="26" rx="13" fill="#f5e6da"/>
+    <text x="788" y="351" class="label" fill="#975932">ADOPTER-OWNED</text>
+    <text x="772" y="390" class="card-title">Hosted activation boundary</text>
+    <text x="772" y="415" class="body">Resources · credentials · rollout · monitoring · rollback</text>
+  </g>
+
+  <path d="M306 285H350" stroke="#648177" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M692 229H736" stroke="#648177" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M692 376H736" stroke="#b2744d" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+  <line x1="724" y1="292" x2="1160" y2="292" class="boundary"/>
+  <text x="930" y="289" text-anchor="middle" class="small" fill="#985d38">SEPARATE DESIGN + REVIEW</text>
+
+  <rect x="56" y="487" width="1088" height="78" rx="16" fill="#172d26"/>
+  <circle cx="88" cy="526" r="8" fill="#72d59d"/>
+  <text x="110" y="521" class="engine-title" font-size="17">The repository is intentionally inert by default.</text>
+  <text x="110" y="547" class="engine-body">Local commands do not contact providers, create hosted resources, enqueue work, or send email.</text>
+</svg>

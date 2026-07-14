@@ -120,19 +120,47 @@ ${preview.text === undefined ? "" : `<div class="text-alt"><b>Plain-text alterna
 }
 
 function indexPage(rows: ReadonlyArray<{ workflowId: string; stepId: string; subject: string; file: string }>): string {
-  const items = rows
+  const cards = rows
     .map(
       (row) =>
-        `<li><a href="./${row.file}">${escapeHtml(row.workflowId)} / ${escapeHtml(row.stepId)}</a> &mdash; ${escapeHtml(row.subject)}</li>`,
+        `<article class="card">
+  <div class="card-copy">
+    <span class="eyebrow">${escapeHtml(row.workflowId)} · ${escapeHtml(row.stepId)}</span>
+    <h2>${escapeHtml(row.subject)}</h2>
+    <a href="./${row.file}">Open full preview <span aria-hidden="true">→</span></a>
+  </div>
+  <iframe src="./${row.file}" title="${escapeHtml(row.subject)}" tabindex="-1"></iframe>
+</article>`,
     )
     .join("\n");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Email previews</title>
-<style>body{font-family:-apple-system,"Segoe UI",sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#111}
-li{margin:8px 0;line-height:1.4}a{color:#0a58ca}</style></head><body>
-<h1>Email previews</h1>
-<p>Local-only template renders. No email is sent.</p>
-<ul>${items}</ul></body></html>`;
+<style>
+  :root { color-scheme: light; font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #17201d; background: #edf1ed; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 960px; }
+  header { padding: 44px 52px 34px; background: #142a24; color: #f7fbf8; }
+  .kicker { margin: 0 0 10px; color: #93d5b5; font: 700 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: 38px; letter-spacing: -.035em; }
+  header p { max-width: 720px; margin: 12px 0 0; color: #cbd8d2; font-size: 17px; line-height: 1.55; }
+  .safety { display: inline-flex; gap: 10px; align-items: center; margin-top: 20px; padding: 8px 12px; border: 1px solid #406458; border-radius: 999px; color: #dff5e9; font: 650 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .safety::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #72d59d; box-shadow: 0 0 0 4px #234b3d; }
+  main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; padding: 28px 36px 42px; }
+  .card { overflow: hidden; min-width: 0; border: 1px solid #cbd4cf; border-radius: 16px; background: #fff; box-shadow: 0 12px 28px rgba(35, 54, 47, .10); }
+  .card-copy { min-height: 132px; padding: 20px 22px 18px; border-bottom: 1px solid #dfe5e1; }
+  .eyebrow { color: #61716b; font: 700 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase; }
+  h2 { min-height: 50px; margin: 8px 0 10px; font-size: 19px; line-height: 1.3; letter-spacing: -.02em; }
+  a { color: #146c4a; font-size: 13px; font-weight: 700; text-decoration: none; }
+  iframe { display: block; width: 200%; height: 650px; border: 0; pointer-events: none; transform: scale(.5); transform-origin: top left; margin-bottom: -325px; background: #fafaf8; }
+</style></head><body>
+<header>
+  <p class="kicker">Synthetic sequence · local review</p>
+  <h1>Email preview gallery</h1>
+  <p>Every step is rendered from checked-in workflow and template sources. This preview uses reserved-domain data and never creates provider, Queue, D1, or sender effects.</p>
+  <div class="safety">LOCAL FILES · NETWORK 0 · SEND 0</div>
+</header>
+<main>${cards}</main>
+</body></html>`;
 }
 
 const { outDir, workflowFilter, overrides } = parseArgs(process.argv.slice(2));
