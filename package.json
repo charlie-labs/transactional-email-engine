@@ -40,7 +40,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
-    "jose": "^6.2.3",
+    "jose": "^6.2.4",
     "mustache": "4.2.0"
   },
   "devDependencies": {
